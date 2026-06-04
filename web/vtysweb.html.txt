@@ -1,0 +1,508 @@
+Yapay zekayı doğrudan en sevdiğiniz uygulamalarda deneyin … Taslak oluşturmak ve içeriklerinizi geliştirmek için Gemini'i kullanın. Ayrıca Google'ın yeni nesil yapay zekasına erişim sağlayan Gemini Pro'dan yararlanın.
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telefon Bayi - Pro Web Paneli</title>
+    <style>
+        /* Genel Ayarlar ve Arka Plan */
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #f0f4f8 0%, #d7e1ec 100%); 
+            margin: 0; 
+            padding: 40px 20px; 
+            min-height: 100vh;
+            color: #334155;
+        }
+
+        /* Ana Konteyner */
+        .container { 
+            max-width: 1100px; 
+            margin: auto; 
+            background: #ffffff; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08); 
+        }
+
+        /* Başlık */
+        h1 { 
+            text-align: center; 
+            color: #0f172a; 
+            margin-top: 0;
+            margin-bottom: 30px; 
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Filtreleme ve Arama Alanı (Grid/Flexbox) */
+        .filtre-alani {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .kontrol-grubu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .kontrol-grubu label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .arama-kutusu, .kategori-secici { 
+            width: 100%; 
+            padding: 14px 16px; 
+            border: 2px solid #cbd5e1; 
+            border-radius: 10px; 
+            font-size: 15px; 
+            box-sizing: border-box; 
+            transition: all 0.3s ease;
+            background-color: #ffffff;
+            color: #334155;
+        }
+
+        .arama-kutusu:focus, .kategori-secici:focus { 
+            outline: none; 
+            border-color: #3b82f6; 
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); 
+        }
+
+        /* Tablo Tasarımı */
+        .tablo-kapsayici {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+
+        th, td { 
+            padding: 18px 20px; 
+            text-align: left; 
+            border-bottom: 1px solid #f1f5f9; 
+            vertical-align: middle;
+        }
+
+        th { 
+            background-color: #f8fafc; 
+            color: #475569; 
+            font-weight: 700; 
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tr { transition: background-color 0.2s ease; }
+        tbody tr:hover { background-color: #f8fafc; }
+        tbody tr:last-child td { border-bottom: none; }
+        
+        /* İşlem Alanı (Adet + Buton) */
+        .islem-grubu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .adet-kutusu {
+            width: 70px;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .adet-kutusu:focus { border-color: #3b82f6; }
+
+        .btn-sat { 
+            background-color: #10b981; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 14px;
+            transition: all 0.2s ease; 
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+            white-space: nowrap;
+        }
+
+        .btn-sat:hover:not(:disabled) { 
+            background-color: #059669; 
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-sat:active:not(:disabled) { transform: translateY(1px); }
+        
+        .btn-sat:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+            box-shadow: none;
+            color: #94a3b8;
+        }
+
+        /* Stok Etiketleri (Badges) */
+        .stok-etiket {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .stok-az { background-color: #fee2e2; color: #dc2626; }
+        .stok-iyi { background-color: #d1fae5; color: #059669; }
+        .stok-yok { background-color: #f1f5f9; color: #64748b; }
+
+        .model-adi { font-weight: 700; color: #0f172a; font-size: 15px; }
+        .fiyat { font-weight: 600; color: #334155; }
+        .kategori-isim { color: #64748b; font-size: 14px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📱 Telefon Bayi Pro Paneli</h1>
+    
+    <div class="filtre-alani">
+        <div class="kontrol-grubu">
+            <label for="aramaInput">Ürün Ara</label>
+            <input type="text" id="aramaInput" class="arama-kutusu" placeholder="🔍 Model adı yazın..." onkeyup="tabloyuFiltrele()">
+        </div>
+        <div class="kontrol-grubu">
+            <label for="kategoriSelect">Kategori Filtresi</label>
+            <select id="kategoriSelect" class="kategori-secici" onchange="tabloyuFiltrele()">
+                <option value="">Tüm Kategoriler</option>
+                </select>
+        </div>
+    </div>
+
+    <div class="tablo-kapsayici">
+        <table id="stokTablosu">
+            <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th>Model Adı</th>
+                    <th>Fiyat</th>
+                    <th>Stok Durumu</th>
+                    <th>Satış İşlemi</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+    let tamListe = []; 
+
+    window.onload = stoklariGetir;
+
+    function stoklariGetir() {
+        fetch(`${API_URL}/stoklar`)
+            .then(response => response.json())
+            .then(veriler => {
+                
+                // MÜKERRER KAYITLARI ENGELLEME
+                const benzersizVeriler = [];
+                const eklenenIDler = new Set();
+
+                veriler.forEach(urun => {
+                    if (!eklenenIDler.has(urun.UrunID)) {
+                        eklenenIDler.add(urun.UrunID);
+                        benzersizVeriler.push(urun);
+                    }
+                });
+
+                tamListe = benzersizVeriler; 
+                
+                // Kategorileri dinamik olarak dropdown'a ekle
+                kategorileriDoldur(tamListe);
+                
+                ekranaYazdir(tamListe); 
+            })
+            .catch(error => {
+                console.error("Hata:", error);
+                alert("API'ye bağlanılamadı! Lütfen terminalden Python API'yi başlattığınıza emin olun.");
+            });
+    }
+
+    // Listeden benzersiz kategorileri bulup Select menüsüne ekler
+    function kategorileriDoldur(liste) {
+        const select = document.getElementById('kategoriSelect');
+        const benzersizKategoriler = [...new Set(liste.map(urun => urun.Kategori))];
+        
+        // Mevcut seçenekleri temizleyip (Tüm Kategoriler hariç) yenilerini ekle
+        select.innerHTML = '<option value="">Tüm Kategoriler</option>';
+        benzersizKategoriler.forEach(kategori => {
+            const option = document.createElement('option');
+            option.value = kategori;
+            option.textContent = kategori;
+            select.appendChild(option);
+        });
+    }
+
+    function ekranaYazdir(liste) {
+        const tabloGövdesi = document.querySelector('#stokTablosu tbody');
+        tabloGövdesi.innerHTML = ""; 
+
+        if (liste.length === 0) {
+            tabloGövdesi.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #64748b; padding: 30px;">Aradığınız kriterlere uygun ürün bulunamadı.</td></tr>`;
+            return;
+        }
+
+        liste.forEach(urun => {
+            let stokRenkSinifi = 'stok-iyi';
+            if (urun.Stok === 0) stokRenkSinifi = 'stok-yok';
+            else if (urun.Stok < 15) stokRenkSinifi = 'stok-az';
+
+            const satir = document.createElement('tr');
+            
+            // Eğer stok 0 ise satışı engelle
+            const butonDurumu = urun.Stok === 0 ? "disabled" : "";
+            const stokMetni = urun.Stok === 0 ? "Tükendi" : `${urun.Stok} Adet`;
+            
+            satir.innerHTML = `
+                <td class="kategori-isim">${urun.Kategori}</td>
+                <td class="model-adi">${urun.Model}</td>
+                <td class="fiyat">${urun.Fiyat.toLocaleString('tr-TR')} ₺</td>
+                <td><span class="stok-etiket ${stokRenkSinifi}">${stokMetni}</span></td>
+                <td>
+                    <div class="islem-grubu">
+                        <input type="number" id="adet-${urun.UrunID}" class="adet-kutusu" value="1" min="1" max="${urun.Stok}" ${butonDurumu} title="Satılacak Adet">
+                        <button class="btn-sat" onclick="satisYap(${urun.UrunID}, '${urun.Model}', ${urun.Stok})" ${butonDurumu}>
+                            🛒 Satış Yap
+                        </button>
+                    </div>
+                </td>
+            `;
+            tabloGövdesi.appendChild(satir);
+        });
+    }
+
+    function satisYap(urunId, modelAdi, mevcutStok) {
+        // Kullanıcının girdiği adeti alıyoruz
+        const adetInput = document.getElementById(`adet-${urunId}`);
+        const secilenAdet = parseInt(adetInput.value);
+
+        // Güvenlik kontrolleri
+        if (isNaN(secilenAdet) || secilenAdet < 1) {
+            alert("Lütfen geçerli bir adet giriniz!");
+            return;
+        }
+        if (secilenAdet > mevcutStok) {
+            alert(`Hata! Stokta sadece ${mevcutStok} adet "${modelAdi}" bulunuyor. Daha fazla satamazsınız.`);
+            return;
+        }
+
+        if(confirm(`${modelAdi} ürününden ${secilenAdet} adet satılsın mı?`)) {
+            
+            const satisPaketi = {
+                urun_id: urunId,
+                musteri_id: 1, 
+                personel_id: 1, 
+                adet: secilenAdet
+            };
+
+            fetch(`${API_URL}/satis-yap`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(satisPaketi)
+            })
+            .then(response => response.json())
+            .then(sonuc => {
+                alert(`✅ Başarılı! ${modelAdi} ürününden ${secilenAdet} adet satıldı.`);
+                
+                // Arama kutusunu ve kategori filtresini sıfırlamadan sadece listeyi güncelle
+                fetch(`${API_URL}/stoklar`)
+                    .then(res => res.json())
+                    .then(yeniVeriler => {
+                        const benzersizVeriler = [];
+                        const eklenen = new Set();
+                        yeniVeriler.forEach(u => {
+                            if(!eklenen.has(u.UrunID)){ eklenen.add(u.UrunID); benzersizVeriler.push(u); }
+                        });
+                        tamListe = benzersizVeriler;
+                        tabloyuFiltrele(); // Kullanıcının filtresini bozmadan ekranı yenile
+                    });
+            })
+            .catch(error => {
+                console.error("Satış Hatası:", error);
+                alert("❌ Satış işlemi sırasında bir hata oluştu.");
+            });
+        }
+    }
+
+    function tabloyuFiltrele() {
+        const arananKelime = document.getElementById('aramaInput').value.toLowerCase().trim();
+        const secilenKategori = document.getElementById('kategoriSelect').value;
+        
+        const filtrelenmisListe = tamListe.filter(urun => {
+            // İsim veya kategoride metin araması
+            const metinUyumu = urun.Model.toLowerCase().includes(arananKelime) || urun.Kategori.toLowerCase().includes(arananKelime);
+            
+            // Dropdown seçimi uyumu (Boşsa hepsi uyar)
+            const kategoriUyumu = secilenKategori === "" || urun.Kategori === secilenKategori;
+
+            return metinUyumu && kategoriUyumu;
+        });
+
+        ekranaYazdir(filtrelenmisListe); 
+    }
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+-----mobil uygulama ------
+
+
+
+package com.example.vtys
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: StokAdapter
+    private var tamListe: ArrayList<StokModel> = arrayListOf()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        recyclerView = findViewById(R.id.recyclerViewStoklar)
+        recyclerView.layoutManager = LinearLayoutManager(this)
+
+        stoklariGetir()
+    }
+
+    private fun stoklariGetir() {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val response = ApiClient.apiService.getStoklar()
+                if (response.isSuccessful && response.body() != null) {
+                    val gelenListe = response.body()!!
+
+                    withContext(Dispatchers.Main) {
+
+                        tamListe = ArrayList(gelenListe)
+
+
+                        adapter = StokAdapter(tamListe) { secilenUrun ->
+                            satisDialogGoster(secilenUrun)
+                        }
+                        recyclerView.adapter = adapter
+
+
+                        aramaCubugunuAyarla()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@MainActivity, "Bağlantı Hatası", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    // Tıklanan ürünü satmak için ekrana onay penceresi çıkartıyoruz
+    private fun satisDialogGoster(urun: StokModel) {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Satış Onayı")
+        builder.setMessage("${urun.Model} ürününden 1 adet satılsın mı?\nKalan Stok: ${urun.Stok}")
+
+        builder.setPositiveButton("Evet, Sat") { _, _ ->
+
+            satisYap(urun.UrunID, 1, 1, 1)
+        }
+
+        builder.setNegativeButton("İptal", null)
+        builder.show()
+    }
+
+    private fun satisYap(urunId: Int, musteriId: Int, personelId: Int, adet: Int) {
+        val satisIstek = SatisIstekModel(urunId, musteriId, personelId, adet)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val response = ApiClient.apiService.satisYap(satisIstek)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        Toast.makeText(this@MainActivity, "Satış Başarılı!.", Toast.LENGTH_SHORT).show()
+                        stoklariGetir() // Satıştan sonra güncel stokları görmek için listeyi otomatik yeniliyoruz
+                    } else {
+                        Toast.makeText(this@MainActivity, "Hata: Satış yapılamadı.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@MainActivity, "Sunucuya ulaşılamadı.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun aramaCubugunuAyarla() {
+        val etArama = findViewById<android.widget.EditText>(R.id.etArama)
+
+        etArama.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val arananKelime = s.toString().lowercase()
+
+                // Model adında veya kategorisinde aranan harfler geçenleri filtrele(yapay zeka kullanıldı)
+                val filtrelenmisListe = tamListe.filter {
+                    it.Model.lowercase().contains(arananKelime) ||
+                            it.Kategori.lowercase().contains(arananKelime)
+                }
+
+                adapter.listeyiGuncelle(filtrelenmisListe)
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+    }
+}
